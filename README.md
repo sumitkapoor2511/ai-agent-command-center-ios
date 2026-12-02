@@ -28,7 +28,7 @@ A native **SwiftUI** mobile command center built to orchestrate an autonomous **
 * `APIService.swift` — Typed `URLSession` networking layer for FastAPI REST, `multipart/form-data` uploads, and n8n webhooks.
 
 ## Quick Start
-1. Ensure the [ai-automation-platform](https://github.com) Docker stack (`pgvector/pgvector:pg16`, FastAPI, Nginx, and n8n) is running locally (`http://localhost/docs` and `http://localhost:5678`).
+1. Ensure the [ai-automation-platform](https://github.com/sumitkapoor2511/ai-automation-platform) Docker stack (`pgvector/pgvector:pg16`, FastAPI, Nginx, and n8n) is running locally (`http://localhost/docs` and `http://localhost:5678`).
 2. Open the `.xcodeproj` file in **Xcode 15+**.
 3. Update `baseURL` and `n8nWebhookURL` in `APIService.swift` if running on a physical device or cloud server.
 4. Press **Cmd + R** to launch in the iOS Simulator.
