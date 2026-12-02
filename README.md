@@ -2,7 +2,7 @@
 
 A native **SwiftUI** mobile command center built to orchestrate an autonomous **n8n + Google Gemini AI Agent** and a **Python FastAPI + PostgreSQL (`pgvector`)** backend.
 
-🔗 **Backend & Agent Repository:** [ai-automation-platform](https://github.com)
+🔗 **Backend & Agent Repository:** [ai-automation-platform](https://github.com/sumitkapoor2511/ai-automation-platform)
 
 ## Key Features
 * **Secure Keychain Authentication:** Integrates with FastAPI OAuth2 JWT login (`/api/v1/auth/login`) and persists tokens securely in the iOS Keychain using Apple's `Security` framework.
