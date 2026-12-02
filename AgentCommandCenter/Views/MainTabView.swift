@@ -3,6 +3,7 @@ import SwiftUI
 enum AppTab: Hashable {
     case dashboard
     case agentChat
+    case knowledge
     case profile
 }
 
@@ -10,7 +11,20 @@ struct MainTabView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @StateObject private var dashboardVM = DashboardViewModel()
     @StateObject private var chatVM = AgentChatViewModel()
+    @StateObject private var kbVM = KnowledgeBaseViewModel()
     @State private var selectedTab: AppTab = .dashboard
+
+    // Track last-seen counts so badges clear when the user visits a tab
+    @State private var seenTaskCount: Int = 0
+    @State private var seenDocCount: Int = 0
+
+    private var unreadTaskBadge: Int {
+        selectedTab == .dashboard ? 0 : max(0, dashboardVM.tasks.count - seenTaskCount)
+    }
+
+    private var unreadDocBadge: Int {
+        selectedTab == .knowledge ? 0 : max(0, kbVM.documents.count - seenDocCount)
+    }
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -19,7 +33,7 @@ struct MainTabView: View {
                     DashboardTabView(dashboardVM: dashboardVM)
                 }
             }
-            .badge(dashboardVM.tasks.count)
+            .badge(unreadTaskBadge)
 
             Tab("Agent", systemImage: "cpu.fill", value: .agentChat) {
                 NavigationStack {
@@ -31,19 +45,47 @@ struct MainTabView: View {
                 }
             }
 
+            Tab("Knowledge", systemImage: "books.vertical.fill", value: .knowledge) {
+                NavigationStack {
+                    KnowledgeBaseView(kbVM: kbVM)
+                }
+            }
+            .badge(unreadDocBadge)
+
             Tab("Profile", systemImage: "person.fill", value: .profile) {
                 NavigationStack {
                     ProfileTabView()
                 }
             }
         }
+        .onChange(of: selectedTab) { _, newTab in
+            if newTab == .dashboard {
+                seenTaskCount = dashboardVM.tasks.count
+            } else if newTab == .knowledge {
+                seenDocCount = kbVM.documents.count
+            }
+        }
+        .onChange(of: dashboardVM.tasks.count) { _, newCount in
+            if selectedTab == .dashboard || newCount < seenTaskCount {
+                seenTaskCount = newCount
+            }
+        }
+        .onChange(of: kbVM.documents.count) { _, newCount in
+            if selectedTab == .knowledge || newCount < seenDocCount {
+                seenDocCount = newCount
+            }
+        }
         .task {
             if let token = authVM.authToken {
                 await dashboardVM.loadTasks(token: token)
+                await kbVM.loadDocuments(token: token)
+                seenTaskCount = dashboardVM.tasks.count
+                seenDocCount = kbVM.documents.count
             }
         }
     }
 }
+
 
 // MARK: - 1. Dashboard Tab View
 struct DashboardTabView: View {
